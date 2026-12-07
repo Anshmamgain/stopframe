@@ -1,0 +1,97 @@
+<!doctype html>
+<!--
+  stopframe · the deterministic film page (1920x1080), proven on approved client films.
+  Open with ?t=<seconds> to show one frame, ?film=<x> to build only film_<x>.js (+ captions).
+  Rendered by scripts/render/render.py (Playwright): it waits for window.READY, then calls
+  renderAt(t) + await WAIT() per frame and screenshots.
+
+  Load order (do not reorder):
+    film.config.js           project config: title, extra data scripts, components, film files
+    data.js                  window.TL (timeline: lines/words/cap/sections/clips/emph) + window.AU (beats/rms/bands)
+    FILM_CONFIG.data         optional extra data (e.g. posts.js, dotmap.js)
+    engine.js common.js kit.js shotkit.js   (shotkit = proven shot helpers: uiShot, inUI, scrim, slam, camS, ...)
+    components/<name>.js     every name in FILM_CONFIG.components
+    FILM (query param)       const FILM = ?film=... (null = all)
+    FILM_CONFIG.films        scene files in order (clips.config.js must precede film_clips.js)
+  The CSS below is the proven look (paper, ink, accent, caption pill, flash, grain). Do not edit it per
+  project. (The .e2/.e3 margins live in engine.js capMargins(), sized to each accent word's pop.) The accent #FF5B2E (rgba 255,91,46) is hard-coded across this CSS, ui.css, common.js, film_clips.js
+  and the components: a different brand accent is a find/replace over the whole web/ dir, never --acc alone.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>film</title>
+<style>
+@font-face{font-family:IT;src:url(assets/fonts/InterTight[wght].ttf) format('truetype');font-weight:100 900}
+@font-face{font-family:IS;src:url(assets/fonts/InstrumentSerif-Italic.ttf) format('truetype');font-style:italic}
+@font-face{font-family:IS;src:url(assets/fonts/InstrumentSerif-Regular.ttf) format('truetype');font-style:normal}
+@font-face{font-family:JBM;src:url(assets/fonts/JetBrainsMono-var.ttf) format('truetype');font-weight:100 800}
+:root{--bg:#F2EEE7;--ink:#141417;--mute:rgba(20,20,23,.5);--faint:rgba(20,20,23,.14);--acc:#FF5B2E}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-family:IT,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#frame{position:absolute;inset:0;overflow:hidden;background:radial-gradient(95% 95% at 50% 44%,#FAF8F4 0%,#F2EEE7 60%,#E7E1D7 100%)}
+canvas{position:absolute;left:0;top:0}
+#world{position:absolute;inset:0;transform-origin:50% 50%}
+.scene{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+.t{font-family:IT;font-weight:700;letter-spacing:-.045em;line-height:.95;color:var(--ink)}
+.sf{font-family:IS;font-style:italic;font-weight:400;letter-spacing:-.01em;line-height:1}
+.mono{font-family:JBM;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400}
+.acc{color:var(--acc)}
+.dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--acc);box-shadow:0 0 18px rgba(255,91,46,.55)}
+.hair{position:absolute;height:1px;background:rgba(20,20,23,.09)}
+.ph{position:absolute;overflow:hidden;border-radius:22px;box-shadow:0 30px 80px rgba(20,20,23,.16),0 0 0 1px rgba(20,20,23,.06)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pill{position:absolute;border-radius:999px;background:var(--acc);box-shadow:0 18px 50px rgba(255,91,46,.35);overflow:hidden}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(20,20,23,.14),0 0 0 1px rgba(20,20,23,.06)}
+#cap{position:absolute;left:110px;width:1700px;bottom:30px;height:0;text-align:center;font-family:IT;font-weight:600;font-size:39px;letter-spacing:-.012em;line-height:1.56;z-index:5}
+#cap .l{position:absolute;left:0;bottom:0;width:100%}
+#cap .bx{background:#FFFFFF;text-wrap:balance;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:7px 22px;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,23,.14),0 0 0 1.5px rgba(20,20,23,.12);display:inline-block;max-width:1700px}
+#cap .w{display:inline-block;margin-right:.24em;color:rgba(20,20,23,.94)}
+#cap .w:last-child{margin-right:0}
+#cap .w.n{color:var(--acc)}
+#flash{position:absolute;inset:0;background:#FFFFFF;opacity:0;pointer-events:none;z-index:4}
+#cap .w{transform-origin:50% 70%}
+#cap .w.e1{color:var(--acc)}
+#cap .w.e2{color:var(--acc);font-weight:800}
+#cap .w.e3{color:var(--acc);font-weight:800}
+#grain{width:1920px;height:1080px;opacity:.03;mix-blend-mode:multiply;pointer-events:none;z-index:6}
+</style>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div id="frame">
+  <div id="world"></div>
+  <div id="flash"></div>
+  <div id="cap"></div>
+  <canvas id="grain" width="960" height="540"></canvas>
+</div>
+<script src="film.config.js"></script>
+<script>
+// synchronous, ordered loading of everything the config names (parser-inserted scripts run in order)
+(function () {
+  const C = window.FILM_CONFIG = window.FILM_CONFIG || {};
+  if (C.title) document.title = C.title;
+  const js = n => (/\.js$/.test(n) ? n : n + '.js');
+  const list = ['data.js'].concat(C.data || [], ['engine.js', 'common.js', 'kit.js', 'shotkit.js'], (C.components || []).map(n => 'components/' + js(n)));
+  list.forEach(src => document.write('<script src="' + src + '"><\/script>'));
+})();
+</script>
+<script>const FILM = new URLSearchParams(location.search).get('film');</script>
+<script>
+(function () { (window.FILM_CONFIG.films || []).forEach(src => document.write('<script src="' + src + '"><\/script>')); })();
+</script>
+<script>
+initCaptions(window.FILM_CONFIG.captionFilter || (l => l.speaker !== 'clip'));
+initScenes();
+window.READY=false;
+(async()=>{
+  await Promise.all(['700 40px IT','500 40px IT','600 40px IT','italic 40px IS','15px JBM'].map(f=>document.fonts.load(f)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+  const q=new URLSearchParams(location.search); renderAt(parseFloat(q.get('t')||'0')); await window.WAIT(); window.READY=true;
+})();
+</script>
+</body>
+</html>

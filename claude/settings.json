@@ -1,0 +1,23 @@
+{
+  "model": "claude-opus-5-5",
+  "effortLevel": "xhigh",
+  "permissions": {
+    "allow": [
+      "Bash(ffmpeg *)",
+      "Bash(ffprobe *)",
+      "Bash(python3 *)",
+      "Bash(node *)",
+      "Bash(df -h)",
+      "Bash(du -sh *)",
+      "Read(~/.claude/skills/stopframe/**)"
+    ],
+    "deny": [
+      "Read(~/.config/stopframe/.env)",
+      "Read(./.env)",
+      "Read(./**/.env)"
+    ]
+  },
+  "modelSettings": {
+    "claude-opus-5-5": { "autoCompactWindow": 1000000 }
+  }
+}

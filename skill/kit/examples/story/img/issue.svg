@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 558" width="900" height="558" role="img" aria-label="A flat drawing of 1 issue of a newsletter. Not a real screenshot.">
+  <!-- A drawing, not a screenshot. Flat shapes in Fog, Stone, Paper and Ink only. No words, so no font is needed.
+       The lower right corner is left quiet on purpose: the round sticker of the intro scene lands there. -->
+  <rect width="900" height="558" fill="#E9E7E2"/>
+  <!-- the sheet under the issue -->
+  <path d="M176 78 L748 62 L760 558 L170 558 Z" fill="#C9C6BF"/>
+  <!-- the issue: 1 page of paper, running off the bottom -->
+  <path d="M150 54 L736 46 L744 558 L146 558 Z" fill="#FDFDFC"/>
+  <!-- the masthead -->
+  <path d="M150 54 L736 46 L737 128 L149 134 Z" fill="#141416"/>
+  <rect x="190" y="80" width="300" height="22" fill="#FDFDFC"/>
+  <rect x="610" y="82" width="86" height="18" fill="#6B6862"/>
+  <!-- the headline: 2 thick lines -->
+  <rect x="190" y="170" width="430" height="24" fill="#141416"/>
+  <rect x="190" y="206" width="318" height="24" fill="#141416"/>
+  <!-- 1 number, set big, as a block, with 3 lines of text beside it -->
+  <rect x="190" y="262" width="150" height="92" fill="#141416"/>
+  <rect x="362" y="270" width="250" height="12" fill="#C9C6BF"/>
+  <rect x="362" y="296" width="296" height="12" fill="#C9C6BF"/>
+  <rect x="362" y="322" width="214" height="12" fill="#C9C6BF"/>
+  <!-- 1 chart: 5 bars that grow, on the left -->
+  <rect x="190" y="386" width="510" height="2" fill="#C9C6BF"/>
+  <rect x="190" y="508" width="56" height="50" fill="#C9C6BF"/>
+  <rect x="260" y="486" width="56" height="72" fill="#C9C6BF"/>
+  <rect x="330" y="462" width="56" height="96" fill="#C9C6BF"/>
+  <rect x="400" y="436" width="56" height="122" fill="#C9C6BF"/>
+  <rect x="470" y="408" width="56" height="150" fill="#141416"/>
+</svg>

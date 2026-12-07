@@ -1,0 +1,49 @@
+/* Spoke and Chain: the page's own rules. Loaded after kit/vox.css. The kit files are not changed.
+   Only tokens from the kit are used. No new colour, no soft shadow, no hidden state outside html.anim. */
+
+/* ---------- hero: on a phone the tag and its note share one row, and the string stays on the screen ---------- */
+@media(max-width:480px){
+  .hero .tagrow{font-size:1.08rem}
+}
+
+/* ---------- what you learn: the kit starts a tick .16 s after its sheet is seen, but the sheet takes .3 s to land.
+   Measured here: the first tick began 84 ms before the sheet was down. The pen waits until the paper has landed ---------- */
+.listsheet{--mk-at:.4s}
+
+/* ---------- the cost: the 1 blue piece beside the receipt. It says what the receipt adds up to ---------- */
+.save{display:grid;justify-items:center;margin-top:clamp(34px,6vw,48px)}
+.save__card{width:min(264px,74vw);--sx:7px;--sy:8px}
+.save__card>.pc__face{padding:26px 22px 20px}
+.save__card>.tape{--tw:84px;--th:24px;--tr:4deg;top:-11px}
+.save__t{font-size:1.05rem;font-weight:500;line-height:1.4}
+.save__n{display:block;margin-bottom:8px;font-family:var(--display);font-weight:800;font-size:clamp(2.5rem,4.2vw,3.3rem);line-height:1;letter-spacing:var(--ls-l);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* the pen ring was drawn for 2 words. Around a 4 character number it needs more air, or it runs over the digits */
+.receipt__sub .pen-ring svg{left:-20%;top:-20%;width:140%;height:146%}
+/* from 1100 px the kit's .board keeps a second column for pictures. This page has none, so the receipt stays in the middle */
+@media(min-width:1100px){
+  .board--solo{grid-template-columns:minmax(0,760px)}
+}
+/* from 1280 px there is room beside the receipt: the blue piece is laid over its right edge, level with the total */
+@media(min-width:1280px){
+  .board--solo{position:relative}
+  .board--solo>.save{position:absolute;left:calc(50% + 340px);bottom:56px;margin:0}
+}
+
+/* ---------- the last band: the lists, then the form, then the thank-you note ---------- */
+.signup{margin-top:clamp(44px,6vw,76px)}
+/* the pen's side remark: it sits over the top edge of the form and its arrow points into it */
+.signup__note{position:relative;z-index:1;width:max-content;max-width:100%;margin:0 auto -10px;text-align:left}
+.signup__note[hidden]{display:none}
+@media(min-width:700px){
+  .signup__note{left:-170px}
+}
+.signup .src{margin-top:clamp(24px,3vw,32px)}
+/* the kit sets the error line in a dark red (#B4161D). On this page red is the price and nothing else, so the error is ink */
+.form__err{color:var(--ink);font-weight:600}
+.thanks{width:min(480px,100%);margin:0 auto;outline:none;text-align:left;--sx:7px;--sy:9px}
+.thanks>.pc__face{padding:clamp(28px,3.4vw,36px) clamp(20px,3vw,30px) clamp(20px,2.6vw,26px)}
+.thanks>.tape{--tw:92px;--th:25px;--tr:3deg;top:-12px}
+.thanks .h3{display:flex;align-items:center;gap:12px}
+.thanks .pen-tick{flex:none;--mk-at:.45s}
+.thanks .txt{margin-top:10px}
+.thanks__b{margin-top:16px}

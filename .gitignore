@@ -1,0 +1,27 @@
+# keys: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# film output and scratch
+**/frames*/
+**/out/
+**/work/
+*.mp4
+*.mov
+*.wav
+*.m4a
+!skill/assets/sfx/*.mp3
+
+# tooling
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+*.bak
+!brand/demo.mp4
+
+# local list of private names for tools/scan.sh: never commit
+.private-names

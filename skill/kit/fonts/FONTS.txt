@@ -1,0 +1,13 @@
+Fonts in this kit
+
+Bundled (both free under the SIL Open Font License 1.1, scripts.sil.org/OFL):
+- Manrope (manrope-var.woff2): display type. By Mikhail Sharanda, github.com/sharanda/manrope
+- Caveat (caveat-var.woff2): hand-written notes. By Impallari Type, github.com/googlefonts/caveat
+
+Not bundled:
+- General Sans: body text. By Indian Type Foundry, free on fontshare.com.
+  Its licence lets you use it but not pass the font file on, so the kit loads it
+  with one <link> tag from Fontshare (see kit/template.html). If the link fails,
+  the page falls back to Manrope, then to the system font. Nothing breaks.
+
+To use your own brand fonts, change --display, --body and --hand in kit/vox.css.

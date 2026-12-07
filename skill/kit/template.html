@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- CHANGE: the title and the description -->
+<title>Sample page in the Vox paper look</title>
+<meta name="description" content="Sample page. Change this line.">
+<meta name="theme-color" content="#F5F3EF">
+
+<!-- Keep these 2 lines as they are and keep them first.
+     Line 1 paints the desk colour before any file has loaded.
+     Line 2 adds "anim" to <html> before the first paint, so pieces that come in with a move are never seen in place first.
+     (vox.js adds "anim" too. Without line 2 the page still works, but the first screen shows for a moment, hides, then comes in.) -->
+<style>html{background:#F5F3EF}</style>
+<script>(function(){var d=document.documentElement;d.classList.add("js");if(!/[?&]still(=|&|$)/.test(location.search)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("anim")})()</script>
+
+<!-- Fonts. Manrope (headlines) and Caveat (handwriting) ship in ./fonts and are loaded by vox.css.
+     General Sans (body text) is not in the kit: its licence does not allow passing the file on. This link loads it from Fontshare.
+     If the link fails the body text falls back to Manrope and the page still looks right. -->
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+
+<!-- The kit. Order matters: vox.css, then vox-scenes.css. vox.js, then vox-scenes.js.
+     The 2 "scenes" files are only for a page with a scroll story: delete those 2 lines if the page has none.
+     onerror: if vox.js cannot load, "anim" comes off again and every piece shows in its final place. -->
+<link rel="stylesheet" href="vox.css">
+<!-- <link rel="stylesheet" href="vox-scenes.css"> -->
+<script src="vox.js" defer onerror="document.documentElement.classList.remove('anim')"></script>
+<!-- <script src="vox-scenes.js" defer></script> -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<!-- The desk: bone grid paper, fixed behind the whole page. Keep it once, right after <body>. Nothing to change. -->
+<div id="desk" aria-hidden="true"><i class="desk-grid"></i><i class="desk-light"></i><i class="desk-grain"></i></div>
+
+<!-- CHANGE: the name. Use <img class="top__logo" src="..." alt="Name"> for a logo file. -->
+<header class="top"><a class="top__name" href="#top">Sample Co.</a></header>
+
+<main id="main">
+
+<!-- THE HERO. One screen: a headline with 1 marked word, 1 paper piece, 1 proof line, 1 pill.
+     Nothing in the hero has class "rv": the hero runs on its own clock, which starts when the fonts are in.
+     Words rise (data-split), the marker swipes at 1.15 s, the slips start, the proof line and the pill follow. -->
+<section class="hero hero--full" id="top" aria-label="Sample hero">
+  <div class="hero__head">
+    <!-- CHANGE: aria-label is the whole sentence, for screen readers. The 2 spans under it are the picture of that sentence. -->
+    <h1 class="h1" aria-label="A sample page made of cut paper, tape and pen.">
+      <!-- data-split: each word rises on its own. .hl: the blue marker, behind 1 or 2 words only. -->
+      <span class="h1__l" aria-hidden="true" data-split>A sample page <span class="hl">made of</span></span>
+      <!-- The paper piece: slips slapped on the desk one after the other. The last one (slip--last) is blue and stays.
+           CHANGE: the words. Give every slip its own data-cut seed (the first number) and its own small angle (--rot).
+           data-hold is how long each slip stays, in ms. For 1 fixed word keep only the slip--last line. -->
+      <span class="swap" aria-hidden="true" data-hold="1150,1050">
+        <span class="slip pc" data-cut="11,1.5,9,4" style="--rot:-2.4deg"><i class="pc__sh"></i><span class="pc__face">cut paper.</span></span>
+        <span class="slip pc" data-cut="23,1.5,7,4" style="--rot:1.9deg"><i class="pc__sh"></i><span class="pc__face">tape.</span></span>
+        <span class="slip slip--last pc" data-cut="41,1.6,10,4" style="--rot:-1.6deg"><i class="pc__sh"></i><span class="pc__face">pen.</span></span>
+      </span>
+    </h1>
+
+    <!-- CHANGE: 1 sentence with 1 or 2 real numbers. .num puts the number on a marker swipe. -->
+    <p class="proof">Sample line: this page uses <b class="num">2</b> files and <b class="num num--big">0</b> libraries.</p>
+
+    <!-- CHANGE: the words and the link. The arrow points down because the link goes down the page. -->
+    <p class="hero__go"><a class="pill" href="#more">See the next piece <i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3.5v10M4.5 9.5 9 14l4.5-4.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a></p>
+  </div>
+</section>
+
+<!-- A SECTION THAT COMES IN AS YOU SCROLL. Class "rv" = "wait until I am on screen, then come in".
+     Text with rv fades up. A paper piece (.pc) with rv lands in 4 steps, and the pen marks inside it draw after it has landed.
+     Copy more pieces from references/components.md. -->
+<section class="sec" id="more" aria-labelledby="more-h">
+  <div class="sec__in">
+    <div class="split">
+      <!-- CHANGE: the headline. .nb keeps "marked word" and its full stop on one line. -->
+      <h2 class="h2 split__h rv" id="more-h">Every piece here is <span class="nb"><span class="hl">cut by hand</span>.</span></h2>
+
+      <div class="split__side">
+        <!-- One cut sheet, taped at the top, with a second sheet under it and a list in blue pen.
+             CHANGE: the title and the lines. data-cut: seed, roughness in px, corners along the long edge, corners along the short edge. -->
+        <div class="listsheet pc pc--stack rv" data-cut="401,1.6,16,22">
+          <i class="pc__sh" aria-hidden="true"></i>
+          <div class="pc__face">
+            <h3 class="listsheet__t">Sample list:</h3>
+            <ul class="listsheet__list" role="list">
+              <li class="listsheet__li"><svg class="pen-tick" viewBox="0 0 28 26" aria-hidden="true" focusable="false"><path pathLength="1" d="M3.5 13.5c2.4 2.1 4.6 4.9 6.3 8.2C13.4 14.2 18.6 7.6 25 3"/></svg><span>Paper lands in 4 steps. It never glides.</span></li>
+              <li class="listsheet__li"><svg class="pen-tick" viewBox="0 0 28 26" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 12.8c2.2 2.6 4 5.3 5.4 8.6C13 13.6 18 7.4 24.6 3.6"/></svg><span>Shadows are hard. Nothing glows.</span></li>
+              <li class="listsheet__li"><svg class="pen-tick" viewBox="0 0 28 26" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 14.2c2.7 1.8 5 4.4 6.9 7.5C13.6 14.8 19 8.2 25.4 2.6"/></svg><span>The pen is blue, and it writes <span class="hand hand--in">after the paper is down</span>.</span></li>
+            </ul>
+          </div>
+          <i class="tape tape--c" aria-hidden="true"></i>
+        </div>
+
+        <!-- CHANGE: the closing line. --n:2 makes it come in 2 beats (120 ms) after the sheet. -->
+        <p class="h3 rv" style="--n:2">Change the words. Keep the <span class="blue">rules</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- CHANGE: the footer line. -->
+<footer class="foot">
+  <b>Sample Co.</b>
+  <p>A sample page. <a href="#top">Back to the top</a></p>
+</footer>
+</body>
+</html>

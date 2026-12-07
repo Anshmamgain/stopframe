@@ -1,0 +1,48 @@
+/* page.css: rules for this page only. Loaded after kit/vox.css and kit/vox-scenes.css.
+   The kit files are not changed. No hidden start state lives here, so nothing needs html.anim.
+   Every rule below fixes a thing seen in a screenshot. The reason is written next to it. */
+
+/* ---------- the wall of facts ---------- */
+
+/* 4 short facts on 2 wide cards left each card half empty. A narrower wall keeps the paper full. */
+.wall__grid{max-width:940px;margin-inline:auto}
+
+/* The pen ring is made for words in a sentence. Around a short number set at 56 px it ran through the digits.
+   Padding gives the pen room. The negative margin keeps the number on the same left edge as the text under it. */
+.wcard__big .pen-ring{padding:.06em .22em .1em;margin-left:-.22em}
+
+/* ---------- the story: no type under 14 px ----------
+   look.md check 8 says nothing under 14 px on a page. The story builders set several labels smaller
+   (9 to 13 px on a phone). These rules lift them to 14 px and leave bigger sizes alone. */
+.story .story__mark{font-size:.875rem}
+.story .mb__v,.story .mb__l{font-size:max(.875rem,1.9cqw)}
+.story .mb--peak .mb__v,.story .mb--first .mb__v{font-size:max(.875rem,2.3cqw)}
+.story .post__d{font-size:max(.875rem,1.1cqw)}
+.story .post__n{font-size:max(.875rem,1.25cqw)}
+.story .pcard b{font-size:max(.875rem,min(11cqw,1.2rem))}
+
+/* The envelopes of the inbox scene start 24 to 54cqw above their place, so half way through the scene they
+   flew across the headline and the line under it. A shorter fall keeps them over the sheet.
+   The start is set inline by the builder, so this needs !important. */
+.story .envl{--fy:-8cqw !important}
+
+/* 1 blue piece per screen. In the tabs scene the blue square is that piece, so the second tab goes back to paper. */
+.story .t-tab.lab--blue{background:var(--paper);color:var(--ink)}
+
+@media(min-width:900px){
+  /* A short quote left the name label alone at the bottom of the drawing. It now sits just under the slip. */
+  .story .q-who{bottom:auto;top:66%}
+  /* 90 envelopes fill 6 rows, so the sheet ends well above the pen note. The note moves up under the sheet. */
+  .story .dm-note{right:17%;bottom:13%}
+}
+
+@media(max-width:899px){
+  .story .lab{font-size:max(.875rem,min(3.6cqw,1.1rem))}
+  .story .fcard span{font-size:max(.875rem,min(3.4cqw,1rem))}
+  /* The kit hides the unit of each count on a phone. A number needs its unit beside it, and there is room. */
+  .story .post__u{display:inline}
+  /* 10 bars with 14 px labels need a wider sheet on a phone. */
+  .story .ch--series{inset:4% 1% 6% 1%;padding:5cqw 2.4cqw 3cqw}
+  /* 90 envelopes fill 9 short rows. A square drawing keeps the pen note next to the sheet. */
+  .story .scene--inbox .sc-art{aspect-ratio:1/1}
+}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vox paper film demo</title>
+<!--
+  An 8 second film in the Vox paper look. 1920 x 1080. All content is a sample (a made-up bakery).
+  Read references/film.md for the rules. This file is the smallest complete example of them:
+
+    0.67 s  a sheet lands in 4 poses                 PK.slap
+    0.92 s  the tape goes on                         PK.tape + PK.on
+    1.25 s  a drawn object lands, with a paper edge  PK.cutout + PK.slap
+    1.50 s  a blue slip lands, then boils            PK.slap with live: 'boil'
+    1.92 s  the marker swipes behind 2 words         PK.markWord
+    2.75 s  CUT, close on the number                 PK.stops
+    3.00 s  the pen rings the number                 PK.ring + PK.pen
+    3.50 s  CUT, back out. A note and an arrow       PK.note + PK.arrow
+    4.50 s  the torn sheet wipes to a new topic      PK.wipe
+    5.00 s  3 cards land one after the other         PK.slap
+    6.00 s  an underline, then 3 ticks               PK.underline + PK.tick
+
+  Open it: it plays in real time and loops. Space = pause. Left / right = 1 paper frame. Click = stand-in sounds on / off.
+  One frame: demo.html?t=2.5
+  From a renderer: wait for window.READY, then call window.seek(t) for each frame and take a picture. window.DUR = 8.
+-->
+<style>html{background:#141416}</style>
+<script src="paperkit.js"></script>
+</head>
+<body>
+<script>
+// Every time in the film, in seconds. Paper and pen times sit on the 12 fps grid (n / 12).
+// In a real film these come from the spoken words: the piece is DOWN on its word.
+const T = {
+  sheet: 8 / 12, tape: 11 / 12, loaf: 15 / 12, slip: 18 / 12, by: 1.58, nine: 1.66, mark: 23 / 12,
+  cut1: 2.75, ring: 3.0, cut2: 3.5, note: 43 / 12, arrow: 44 / 12,
+  wipe: 4.5, cards: [5.0, 65 / 12, 70 / 12], line: 6.0, ticks: [6.25, 6.5, 6.75]
+};
+const el = {};   // every element the film moves, by name
+
+PK.film({
+  dur: 8,
+
+  // build runs once, after the fonts are in. It makes everything and moves nothing.
+  build(st) {
+    const B = PK.brand;
+
+    /* ---------- shot A: the bakery. One world, shot 3 times by the camera ---------- */
+    el.world = st.world;
+    const a = el.a = PK.layer(st.world);
+    el.title = PK.label(a, [['Sample'], ['bakery']], 150, 84, 104);
+
+    // the sheet: paper, cut by hand, 1.6 degrees off straight. The number and its label sit ON it.
+    el.sheet = PK.sheet(a, { x: 150, y: 250, w: 820, h: 590, rot: -1.6, seed: 3 });
+    PK.el('div', 'abs t', el.sheet.body, '312', 'left:118px;top:96px;font-size:260px;font-variant-numeric:tabular-nums');
+    PK.el('div', 'abs t', el.sheet.body, 'loaves', 'left:124px;top:402px;font-size:116px');
+    // the pen mark goes in the sheet's body, so it stays on the paper when the paper floats
+    el.ring = PK.ring(el.sheet.body, 336, 228, 690, 322, 9);
+    // the tape goes in the sheet's el, so it lands and floats with the sheet
+    el.tape = PK.tape(el.sheet.el, { x: 335, y: -20, w: 150, h: 40, rot: -3 });
+
+    // a drawn object (use a real photo with a clear background here when you have one): flat shape, print dots,
+    // then PK.cutout gives it a paper edge and a hard shadow
+    el.loaf = PK.el('div', 'abs', a, `<svg viewBox="0 0 300 190" width="300" height="190" style="display:block;overflow:visible">
+      <defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="2.6" cy="2.6" r="1.6" fill="${B.ink}"/></pattern></defs>
+      <path id="loaf" d="M28 118 C 16 60, 78 20, 150 20 C 222 20, 284 60, 272 118 C 266 152, 238 170, 150 170 C 62 170, 34 152, 28 118 Z" fill="${B.stone}"/>
+      <use href="#loaf" fill="url(#dots)" opacity=".2"/>
+      <path d="M92 60 l24 56 M140 50 l24 62 M188 58 l22 54" fill="none" stroke="${B.ink}" stroke-width="10" stroke-linecap="round"/></svg>`,
+      'left:770px;top:716px;width:300px;height:190px');
+    PK.cutout(el.loaf, 8, [9, 11, .2]);
+
+    // the one blue piece of the shot: a slip with a paper edge and print dots
+    el.slip = PK.sheet(a, { x: 1090, y: 300, w: 500, h: 150, color: B.blue, rot: 3, seed: 8, border: 9, dots: true, shadow: [9, 11, .18] });
+    PK.el('div', 'abs t', el.slip.body, 'sold out', `left:0;top:0;width:500px;line-height:146px;text-align:center;font-size:104px;color:${B.paper}`);
+
+    // a label beside the object: 3 words. The marker goes behind 2 of them.
+    el.by = PK.label(a, [['by', T.by], ['9 am', T.nine]], 1090, 540, 150);
+    el.mark = PK.markWord(el.by.words[1]);
+
+    // the hand: a note and an arrow, in blue pen
+    el.note = PK.note(a, 'every day', 1196, 786, 124, -4);
+    el.arrow = PK.arrow(a, 1176, 846, 1096, 852, 1104, 728, 8);
+
+    /* ---------- shot B: 3 things ---------- */
+    const b = el.b = PK.layer(st.world);
+    // the label is there in the first frame of the shot: a new shot never opens on an empty desk
+    el.three = PK.label(b, [['3', -1, B.blue], ['things']], 150, 110, 200);
+    el.line = PK.underline(b, 150, 318, 740, 10);
+    el.cards = [['flour', 150, -2, 21], ['water', 720, 1.4, 22], ['salt', 1290, -1.2, 23]].map(([word, x, rot, seed], i) => {
+      const c = PK.sheet(b, { x, y: 500, w: 480, h: 330, rot, seed });
+      PK.el('div', 'abs t', c.body, word, 'left:0;top:0;width:480px;line-height:330px;text-align:center;font-size:136px');
+      c.tick = PK.tick(c.body, 362, 24, 92, 9);
+      c.tape = PK.tape(c.el, { x: 176, y: -18, w: 128, h: 36, rot: [-4, 3, -2][i] });
+      c.rot = rot; c.seed = seed;
+      return c;
+    });
+
+    /* ---------- things the camera does not move ---------- */
+    PK.source(st.lens, 'Sample data. Not a real bakery.');
+    el.wipe = PK.wipe(st.lens, { seed: 5 });
+
+    // the camera: [arrive, depart, cx, cy, zoom]. arrive = the depart before it, so every change is a hard cut.
+    el.pose = PK.stops([
+      [0, T.cut1, 960, 540, 1],
+      [T.cut1, T.cut2, 500, 548, 1.7],
+      [T.cut2, T.wipe, 930, 664, 1.2],
+      [T.wipe, 8, 960, 540, 1]
+    ]);
+
+    // the sounds: one on every landing, one on every mark. The audio build reads window.CUES.
+    [T.sheet, T.loaf, T.slip, ...T.cards].forEach(t => PK.cue(t, 'drop'));
+    [T.tape, ...T.cards.map(t => t + 2 / 12)].forEach(t => PK.cue(t, 'tape'));
+    [T.ring, T.arrow, T.line, ...T.ticks].forEach(t => PK.cue(t, 'pen'));
+    PK.cue(T.mark, 'marker');
+    PK.cue(T.wipe - .2, 'wipe');
+  },
+
+  // draw sets every element to its state at time t. Nothing is remembered from the frame before.
+  draw(t) {
+    PK.cam(el.world, t, el.pose);
+
+    if (PK.shot(el.a, t, 0, T.wipe)) {
+      el.title.set(t);
+      PK.slap(el.sheet.el, t, T.sheet, { rot: -1.6, seed: 3 });
+      PK.on(el.tape, t, T.tape);
+      PK.slap(el.loaf, t, T.loaf, { rot: -12, r0: -4, y0: -30, seed: 5 });
+      PK.slap(el.slip.el, t, T.slip, { rot: 3, r0: -2, seed: 8, live: 'boil' });
+      el.by.set(t);
+      el.mark.at(t, T.mark);
+      PK.pen(el.ring, t, T.ring, 5 / 12);
+      PK.on(el.note, t, T.note);
+      el.arrow.set(t, T.arrow);
+    }
+
+    if (PK.shot(el.b, t, T.wipe, 99)) {
+      el.three.set(t);
+      PK.pen(el.line, t, T.line, 4 / 12);
+      el.cards.forEach((c, i) => {
+        PK.slap(c.el, t, T.cards[i], { rot: c.rot, seed: c.seed });
+        PK.on(c.tape, t, T.cards[i] + 2 / 12);
+        PK.pen(c.tick, t, T.ticks[i], 3 / 12);
+      });
+    }
+
+    el.wipe.set(t, T.wipe);
+  }
+});
+</script>
+</body>
+</html>
